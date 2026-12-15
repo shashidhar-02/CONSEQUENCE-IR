@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-08-rotate-certificate
+intent: Rotate edge TLS leaf certificate ahead of expiry.
+
+authority:
+  principal: sre@example.internal
+  scopes: [infra:cert:rotate]
+  approval: AUTO-208
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  pki://certs/edge-wildcard:
+    kind: tls_certificate
+    sensitivity: restricted
+    boundary: external
+
+actions:
+  - id: rotate_certificate
+    name: rotate_certificate
+    targets: [pki://certs/edge-wildcard]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 10000
+    idempotency:
+      mode: safe_retry
+    preconditions: [chain_validated]
+    postconditions: [tls_handshake_ok]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: pki://certs/edge-wildcard
+        sensitivity: restricted
+        records: 1

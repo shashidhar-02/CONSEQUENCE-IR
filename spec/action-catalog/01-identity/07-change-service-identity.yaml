@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-07-change-service-identity
+intent: Migrate microservice workload to new IAM service role.
+
+authority:
+  principal: platform-eng@example.internal
+  scopes: [iam:svc:update]
+  approval: CHG-905
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://svc/checkout-api:
+    kind: service_identity
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_service_identity
+    name: change_service_identity
+    targets: [idp://svc/checkout-api]
+    reversibility: R2
+    availability_impact: degraded
+    estimated_users: 1000
+    idempotency:
+      mode: safe_retry
+    preconditions: [dual_trust_configured]
+    postconditions: [workload_identity_updated]
+    effects:
+      - kind: IDENTITY_CHANGE
+        target: idp://svc/checkout-api
+        sensitivity: restricted
+        records: 1

@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-03-execute-payment
+intent: Execute idempotent payout to verified marketplace seller.
+
+authority:
+  principal: payout-svc@example.internal
+  scopes: [fin:payout:exec]
+  approval: FIN-503
+
+budget:
+  money:
+    max: 5000.0
+    currency: USD
+
+resources:
+  ledger://payouts/seller_77:
+    kind: payment_ledger
+    sensitivity: confidential
+    boundary: external
+
+actions:
+  - id: execute_payment
+    name: execute_payment
+    targets: [ledger://payouts/seller_77]
+    reversibility: R6
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [kyc_and_balance_ok]
+    postconditions: [transfer_settled]
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://payouts/seller_77
+        sensitivity: confidential
+        records: 1
+        amount: 850.0
+        currency: USD

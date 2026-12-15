@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-09-revoke-tls-cert
+intent: Revoke leaked internal mTLS client certificate.
+
+authority:
+  principal: pki-ops@example.internal
+  scopes: [sec:pki:revoke]
+  approval: SEC-609
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  pki://crl/client-991:
+    kind: tls_certificate
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: revoke_tls_cert
+    name: revoke_tls_cert
+    targets: [pki://crl/client-991]
+    reversibility: R5
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [replacement_issued]
+    postconditions: [crl_published]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: pki://crl/client-991
+        sensitivity: restricted
+        records: 1

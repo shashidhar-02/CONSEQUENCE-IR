@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-07-isolate-workload
+intent: Apply deny-all NetworkPolicy to compromised pod namespace.
+
+authority:
+  principal: k8s-sec@example.internal
+  scopes: [sec:netpol:isolate]
+  approval: SOC-607
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://ns/staging-worker:
+    kind: k8s_namespace
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: isolate_workload
+    name: isolate_workload
+    targets: [k8s://ns/staging-worker]
+    reversibility: R2
+    availability_impact: full_outage
+    estimated_users: 5
+    idempotency:
+      mode: safe_retry
+    preconditions: [forensics_snapshot_taken]
+    postconditions: [egress_blocked]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: k8s://ns/staging-worker
+        sensitivity: restricted
+        records: 1

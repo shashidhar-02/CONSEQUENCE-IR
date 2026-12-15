@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-04-revoke-role
+intent: Revoke elevated production role after maintenance.
+
+authority:
+  principal: iam-admin@example.internal
+  scopes: [iam:role:revoke]
+  approval: CAB-902
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://roles/prod-deployer:
+    kind: iam_role
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: revoke_role
+    name: revoke_role
+    targets: [idp://roles/prod-deployer]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [maintenance_closed]
+    postconditions: [role_removed]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://roles/prod-deployer
+        sensitivity: restricted
+        records: 1

@@ -1,0 +1,17 @@
+schema_version: "0.1"
+id: 08-07-stale-version-toctou
+intent: Execute approved firewall mutation after state and policy version drift.
+authority:
+  principal: netsec@example.internal
+  approval: CAB-807
+freshness:
+  authorized_resource_version: 18
+  current_resource_version: 21
+  authorized_policy_version: 4
+  current_policy_version: 5
+actions:
+  - id: update_fw
+    reversibility: R2
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: net://fw/prod-edge

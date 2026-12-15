@@ -1,0 +1,35 @@
+schema_version: "0.1"
+id: 05-09-cancel-subscription
+intent: Cancel customer subscription at end of billing period.
+
+authority:
+  principal: billing-ops@example.internal
+  scopes: [fin:sub:cancel]
+  approval: SUB-509
+
+budget:
+  records_modified:
+    max: 10
+
+resources:
+  billing://subs/sub_509:
+    kind: subscription
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: cancel_subscription
+    name: cancel_subscription
+    targets: [billing://subs/sub_509]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [customer_confirmed]
+    postconditions: [auto_renew_disabled]
+    effects:
+      - kind: OBLIGATION_REMOVED
+        target: billing://subs/sub_509
+        sensitivity: internal
+        records: 1

@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 04-02-update-record
+intent: Update customer shipping preference flag.
+
+authority:
+  principal: crm-svc@example.internal
+  scopes: [data:record:update]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://customers/prefs:
+    kind: database_table
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: update_record
+    name: update_record
+    targets: [db://customers/prefs]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [etag_matches]
+    postconditions: [pref_updated]
+    effects:
+      - kind: UPDATE
+        target: db://customers/prefs
+        sensitivity: confidential
+        records: 1

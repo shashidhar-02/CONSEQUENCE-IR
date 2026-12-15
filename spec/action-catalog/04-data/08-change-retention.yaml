@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-08-change-retention
+intent: Extend audit log retention policy from 90 to 365 days.
+
+authority:
+  principal: compliance@example.internal
+  scopes: [data:retention:set]
+  approval: COMP-408
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  s3://audit-logs/lifecycle:
+    kind: retention_policy
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_retention
+    name: change_retention
+    targets: [s3://audit-logs/lifecycle]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [storage_budget_ok]
+    postconditions: [policy_365d_active]
+    effects:
+      - kind: UPDATE
+        target: s3://audit-logs/lifecycle
+        sensitivity: restricted
+        records: 1

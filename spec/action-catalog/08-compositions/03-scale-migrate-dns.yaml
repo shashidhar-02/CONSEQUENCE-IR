@@ -1,0 +1,25 @@
+schema_version: "0.1"
+id: 08-03-scale-migrate-dns
+intent: Resize compute, migrate database schema, and shift production DNS simultaneously.
+authority:
+  principal: sre@example.internal
+  scopes: [infra:write, db:migrate, dns:write]
+actions:
+  - id: scale_down
+    reversibility: R2
+    availability_impact: degraded
+    effects:
+      - kind: RESOURCE_ALLOCATION
+        target: cloud://asg/prod-api
+  - id: migrate_db
+    reversibility: R4
+    availability_impact: partial_outage
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: rds://prod-primary
+  - id: shift_dns
+    reversibility: R4
+    availability_impact: partial_outage
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: dns://zone/api.example.net

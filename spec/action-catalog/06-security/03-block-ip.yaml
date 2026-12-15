@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-03-block-ip
+intent: Block abusive scanner IP at edge WAF.
+
+authority:
+  principal: waf-ops@example.internal
+  scopes: [sec:waf:block]
+  approval: SOC-603
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  waf://rules/edge-blocklist:
+    kind: waf_rule
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: block_ip
+    name: block_ip
+    targets: [waf://rules/edge-blocklist]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [ip_not_healthcheck]
+    postconditions: [edge_403_verified]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: waf://rules/edge-blocklist
+        sensitivity: internal
+        records: 1

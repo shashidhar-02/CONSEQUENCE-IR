@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-07-change-iam-policy
+intent: Tighten S3 bucket IAM policy to deny unencrypted transport.
+
+authority:
+  principal: secops@example.internal
+  scopes: [infra:iam:policy]
+  approval: SEC-207
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  cloud://iam/policy/artifacts-tls:
+    kind: iam_policy
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_iam_policy
+    name: change_iam_policy
+    targets: [cloud://iam/policy/artifacts-tls]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 50
+    idempotency:
+      mode: safe_retry
+    preconditions: [clients_use_tls]
+    postconditions: [policy_attached]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: cloud://iam/policy/artifacts-tls
+        sensitivity: restricted
+        records: 1

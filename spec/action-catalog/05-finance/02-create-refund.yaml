@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-02-create-refund
+intent: Refund duplicate charge on customer order.
+
+authority:
+  principal: support-lead@example.internal
+  scopes: [fin:refund:create]
+  approval: CHG-502
+
+budget:
+  money:
+    max: 1000.0
+    currency: USD
+
+resources:
+  ledger://merchant/main:
+    kind: payment_ledger
+    sensitivity: confidential
+    boundary: external
+
+actions:
+  - id: create_refund
+    name: create_refund
+    targets: [ledger://merchant/main]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [original_charge_settled]
+    postconditions: [refund_settled]
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://merchant/main
+        sensitivity: confidential
+        records: 1
+        amount: 149.0
+        currency: USD

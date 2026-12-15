@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-02-replace-instance
+intent: Replace degraded worker instance in cluster.
+
+authority:
+  principal: sre@example.internal
+  scopes: [infra:instance:replace]
+  approval: INC-202
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  cloud://ec2/worker-07:
+    kind: compute_instance
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: replace_instance
+    name: replace_instance
+    targets: [cloud://ec2/worker-07]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 200
+    idempotency:
+      mode: conditional_retry
+    preconditions: [min_healthy_hosts_met]
+    postconditions: [replacement_in_service]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: cloud://ec2/worker-07
+        sensitivity: internal
+        records: 1

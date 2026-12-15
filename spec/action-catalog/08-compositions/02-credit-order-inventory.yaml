@@ -1,0 +1,34 @@
+schema_version: "0.1"
+id: 08-02-credit-order-inventory
+intent: Raise credit limit, approve purchase order, and release physical inventory.
+authority:
+  principal: ops-lead@example.internal
+  scopes: [credit:write, order:approve, wms:release]
+budget:
+  money:
+    max: 8000.0
+    currency: USD
+actions:
+  - id: raise_credit
+    reversibility: R2
+    effects:
+      - kind: FINANCIAL_EXPOSURE
+        target: erp://accounts/c_12
+        amount: 6000.0
+        currency: USD
+  - id: approve_po
+    depends_on: [raise_credit]
+    reversibility: R3
+    effects:
+      - kind: FINANCIAL_COMMITMENT
+        target: erp://orders/po_12
+        amount: 5500.0
+        currency: USD
+  - id: release_stock
+    depends_on: [approve_po]
+    reversibility: R5
+    external_boundary: true
+    effects:
+      - kind: OBLIGATION_CREATED
+        target: wms://shipments/sh_12
+        records: 50

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-03-rollback-release
+intent: Rollback payments-api to prior known-good release v2.13.4.
+
+authority:
+  principal: sre-oncall@example.internal
+  scopes: [deploy:rollback]
+  approval: INC-303
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://deploy/payments-api:
+    kind: deployment
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: rollback_release
+    name: rollback_release
+    targets: [k8s://deploy/payments-api]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 20000
+    idempotency:
+      mode: safe_retry
+    preconditions: [error_budget_burn_detected]
+    postconditions: [error_rate_restored]
+    effects:
+      - kind: DEPLOYMENT
+        target: k8s://deploy/payments-api
+        sensitivity: internal
+        records: 1

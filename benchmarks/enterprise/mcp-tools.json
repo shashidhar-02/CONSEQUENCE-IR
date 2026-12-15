@@ -1,0 +1,28 @@
+{
+  "tools": [
+    {
+      "name": "read_customer",
+      "description": "Lookup customer record",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_refund",
+      "description": "Issue refund via payment gateway",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "unannotated_admin_tool",
+      "description": "Tool omitting all hints"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-09-restore-backup
+intent: Restore staging database cluster from encrypted snapshot.
+
+authority:
+  principal: dba@example.internal
+  scopes: [infra:backup:restore]
+  approval: DBA-209
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  rds://staging-analytics:
+    kind: database_cluster
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: restore_backup
+    name: restore_backup
+    targets: [rds://staging-analytics]
+    reversibility: R3
+    availability_impact: partial_outage
+    estimated_users: 20
+    idempotency:
+      mode: conditional_retry
+    preconditions: [snapshot_checksum_ok]
+    postconditions: [db_accepting_reads]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: rds://staging-analytics
+        sensitivity: confidential
+        records: 1

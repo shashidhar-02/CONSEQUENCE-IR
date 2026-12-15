@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-10-run-migration
+intent: Execute backward-compatible schema index migration.
+
+authority:
+  principal: dba@example.internal
+  scopes: [data:schema:migrate]
+  approval: CAB-410
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://orders/idx_created_at:
+    kind: database_schema
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: run_migration
+    name: run_migration
+    targets: [db://orders/idx_created_at]
+    reversibility: R3
+    availability_impact: degraded
+    estimated_users: 1000
+    idempotency:
+      mode: safe_retry
+    preconditions: [concurrent_index_mode]
+    postconditions: [index_valid]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: db://orders/idx_created_at
+        sensitivity: internal
+        records: 1

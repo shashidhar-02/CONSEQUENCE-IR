@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 03-04-rotate-feature-flag
+intent: Toggle checkout_v2 feature flag for 10% internal ring.
+
+authority:
+  principal: product-eng@example.internal
+  scopes: [flags:update]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  flags://prod/checkout_v2:
+    kind: feature_flag
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: rotate_feature_flag
+    name: rotate_feature_flag
+    targets: [flags://prod/checkout_v2]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 2000
+    idempotency:
+      mode: safe_retry
+    preconditions: [kill_switch_verified]
+    postconditions: [flag_rollout_10pct]
+    effects:
+      - kind: CODE_MUTATION
+        target: flags://prod/checkout_v2
+        sensitivity: internal
+        records: 1

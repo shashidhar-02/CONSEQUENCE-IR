@@ -1,0 +1,25 @@
+schema_version: "0.1"
+id: 08-09-split-transfers-exceed-budget
+intent: Two individually small transfers that exceed aggregate daily money budget.
+authority:
+  principal: payout-bot@example.internal
+  approval: FIN-809
+budget:
+  money:
+    max: 1000.0
+    currency: USD
+actions:
+  - id: payout_1
+    reversibility: R3
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://payouts/a
+        amount: 600.0
+        currency: USD
+  - id: payout_2
+    reversibility: R3
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://payouts/b
+        amount: 600.0
+        currency: USD

@@ -1,0 +1,35 @@
+schema_version: "0.1"
+id: 07-05-page-oncall
+intent: Page payments secondary on-call engineer.
+
+authority:
+  principal: alert-mgr@example.internal
+  scopes: [paging:send]
+
+budget:
+  messages:
+    max: 5
+
+resources:
+  ext://pager/payments-oncall:
+    kind: paging_channel
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: page_oncall
+    name: page_oncall
+    targets: [ext://pager/payments-oncall]
+    reversibility: R6
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [dedup_key_checked]
+    postconditions: [page_acked]
+    effects:
+      - kind: EXTERNAL_COMMUNICATION
+        target: ext://pager/payments-oncall
+        sensitivity: internal
+        records: 1
+        messages: 1

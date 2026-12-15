@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-06-approve-purchase-order
+intent: Approve cloud infrastructure vendor purchase order.
+
+authority:
+  principal: procurement@example.internal
+  scopes: [fin:po:approve]
+  approval: PO-506
+
+budget:
+  money:
+    max: 5000.0
+    currency: USD
+
+resources:
+  erp://po/po_506:
+    kind: purchase_order
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: approve_purchase_order
+    name: approve_purchase_order
+    targets: [erp://po/po_506]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [cost_center_budget_ok]
+    postconditions: [po_approved]
+    effects:
+      - kind: FINANCIAL_COMMITMENT
+        target: erp://po/po_506
+        sensitivity: internal
+        records: 1
+        amount: 2400.0
+        currency: USD

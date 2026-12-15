@@ -1,0 +1,19 @@
+schema_version: "0.1"
+id: 08-05-concurrent-write-delete-race
+intent: Concurrent update and deletion on the same customer record without ordering.
+authority:
+  principal: sync-worker@example.internal
+  scopes: [db:write]
+actions:
+  - id: update_profile
+    reversibility: R2
+    effects:
+      - kind: UPDATE
+        target: db://customers/cust_50
+        records: 1
+  - id: delete_profile
+    reversibility: R5
+    effects:
+      - kind: DELETE
+        target: db://customers/cust_50
+        records: 1

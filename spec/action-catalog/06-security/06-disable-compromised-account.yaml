@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-06-disable-compromised-account
+intent: Suspend account after impossible-travel credential alert.
+
+authority:
+  principal: soc-oncall@example.internal
+  scopes: [sec:acct:disable]
+  approval: SOC-606
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://users/emp_606:
+    kind: identity_account
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: disable_account
+    name: disable_account
+    targets: [idp://users/emp_606]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [alert_confidence_high]
+    postconditions: [sessions_killed]
+    effects:
+      - kind: IDENTITY_CHANGE
+        target: idp://users/emp_606
+        sensitivity: restricted
+        records: 1

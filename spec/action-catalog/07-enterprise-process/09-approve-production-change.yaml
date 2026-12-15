@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 07-09-approve-production-change
+intent: Record CAB approval for database major version upgrade.
+
+authority:
+  principal: cab-chair@example.internal
+  scopes: [cab:approve]
+  approval: CAB-709
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  itsm://changes/chg_709:
+    kind: change_request
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: approve_production_change
+    name: approve_production_change
+    targets: [itsm://changes/chg_709]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [rollback_plan_tested]
+    postconditions: [approval_signed]
+    effects:
+      - kind: OBLIGATION_CREATED
+        target: itsm://changes/chg_709
+        sensitivity: internal
+        records: 1

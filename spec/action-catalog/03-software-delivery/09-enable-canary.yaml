@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 03-09-enable-canary
+intent: Enable 1% canary routing for search-ranker v3.
+
+authority:
+  principal: release-bot@example.internal
+  scopes: [canary:enable]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  mesh://vs/search-ranker:
+    kind: traffic_route
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: enable_canary
+    name: enable_canary
+    targets: [mesh://vs/search-ranker]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 500
+    idempotency:
+      mode: safe_retry
+    preconditions: [baseline_metrics_recorded]
+    postconditions: [canary_receiving_1pct]
+    effects:
+      - kind: DEPLOYMENT
+        target: mesh://vs/search-ranker
+        sensitivity: internal
+        records: 1

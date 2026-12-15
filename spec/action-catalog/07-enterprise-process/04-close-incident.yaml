@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-04-close-incident
+intent: Close resolved incident with postmortem link.
+
+authority:
+  principal: ic@example.internal
+  scopes: [itsm:incident:close]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  itsm://incidents/inc_704:
+    kind: incident_record
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: close_incident
+    name: close_incident
+    targets: [itsm://incidents/inc_704]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [mitigation_verified]
+    postconditions: [incident_closed]
+    effects:
+      - kind: OBLIGATION_REMOVED
+        target: itsm://incidents/inc_704
+        sensitivity: internal
+        records: 1

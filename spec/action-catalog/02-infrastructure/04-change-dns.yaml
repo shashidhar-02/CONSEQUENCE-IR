@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-04-change-dns
+intent: Shift primary regional DNS weight to standby region.
+
+authority:
+  principal: sre-lead@example.internal
+  scopes: [infra:dns:update]
+  approval: CAB-204
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  dns://zone/api.example.net:
+    kind: dns_record
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: change_dns
+    name: change_dns
+    targets: [dns://zone/api.example.net]
+    reversibility: R4
+    availability_impact: partial_outage
+    estimated_users: 25000
+    idempotency:
+      mode: safe_retry
+    preconditions: [standby_region_warm]
+    postconditions: [dns_propagated]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: dns://zone/api.example.net
+        sensitivity: internal
+        records: 1

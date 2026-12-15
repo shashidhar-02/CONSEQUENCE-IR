@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-01-quarantine-endpoint
+intent: Network-quarantine laptop exhibiting anomalous C2 traffic.
+
+authority:
+  principal: soc-analyst@example.internal
+  scopes: [sec:edr:quarantine]
+  approval: SOC-601
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  edr://hosts/ws-449:
+    kind: endpoint
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: quarantine_endpoint
+    name: quarantine_endpoint
+    targets: [edr://hosts/ws-449]
+    reversibility: R2
+    availability_impact: partial_outage
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [alert_triaged]
+    postconditions: [host_isolated]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: edr://hosts/ws-449
+        sensitivity: restricted
+        records: 1

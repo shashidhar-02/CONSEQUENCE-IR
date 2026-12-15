@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-01-create-employee-account
+intent: Provision new corporate employee identity.
+
+authority:
+  principal: hr-iam@example.internal
+  scopes: [iam:user:create]
+  approval: HR-2026-401
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://users/emp_401:
+    kind: identity_account
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: create_employee_account
+    name: create_employee_account
+    targets: [idp://users/emp_401]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [hr_onboarding_approved]
+    postconditions: [account_active]
+    effects:
+      - kind: IDENTITY_CHANGE
+        target: idp://users/emp_401
+        sensitivity: confidential
+        records: 1

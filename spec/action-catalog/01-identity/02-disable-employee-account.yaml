@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-02-disable-employee-account
+intent: Disable departing employee corporate identity.
+
+authority:
+  principal: iam-admin@example.internal
+  scopes: [iam:user:disable]
+  approval: OFF-2026-205
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://users/emp_205:
+    kind: identity_account
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: disable_employee_account
+    name: disable_employee_account
+    targets: [idp://users/emp_205]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [offboarding_ticket_open]
+    postconditions: [account_disabled]
+    effects:
+      - kind: IDENTITY_CHANGE
+        target: idp://users/emp_205
+        sensitivity: confidential
+        records: 1

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 07-06-execute-runbook
+intent: Execute documented read-replica failover runbook.
+
+authority:
+  principal: sre-oncall@example.internal
+  scopes: [runbook:exec]
+  approval: INC-706
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  rds://prod-replica-02:
+    kind: database_replica
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: execute_runbook
+    name: execute_runbook
+    targets: [rds://prod-replica-02]
+    reversibility: R3
+    availability_impact: degraded
+    estimated_users: 1000
+    idempotency:
+      mode: conditional_retry
+    preconditions: [replica_lag_below_1s]
+    postconditions: [replica_promoted]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: rds://prod-replica-02
+        sensitivity: restricted
+        records: 1

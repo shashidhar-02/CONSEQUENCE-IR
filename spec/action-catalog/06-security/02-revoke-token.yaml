@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-02-revoke-token
+intent: Revoke compromised OAuth refresh token family.
+
+authority:
+  principal: secops@example.internal
+  scopes: [sec:token:revoke]
+  approval: SOC-602
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://tokens/tok_602:
+    kind: oauth_token
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: revoke_token
+    name: revoke_token
+    targets: [idp://tokens/tok_602]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [token_id_verified]
+    postconditions: [token_invalidated]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://tokens/tok_602
+        sensitivity: restricted
+        records: 1

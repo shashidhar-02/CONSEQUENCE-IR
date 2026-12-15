@@ -1,0 +1,16 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Enterprise Billing API", "version": "1.0.0" },
+  "paths": {
+    "/customers/{id}": {
+      "get": { "operationId": "getCustomer" },
+      "delete": { "operationId": "deleteCustomer" }
+    },
+    "/refunds": {
+      "post": { "operationId": "createRefund" }
+    },
+    "/exports/customers": {
+      "post": { "operationId": "exportCustomers" }
+    }
+  }
+}

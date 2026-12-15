@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-04-internal-transfer
+intent: Rebalance funds between internal operating treasury accounts.
+
+authority:
+  principal: treasury@example.internal
+  scopes: [fin:transfer:internal]
+  approval: TRES-504
+
+budget:
+  money:
+    max: 10000.0
+    currency: USD
+
+resources:
+  ledger://treasury/ops-a:
+    kind: treasury_account
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: internal_transfer
+    name: internal_transfer
+    targets: [ledger://treasury/ops-a]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [dual_control_signed]
+    postconditions: [ledger_balanced]
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://treasury/ops-a
+        sensitivity: restricted
+        records: 1
+        amount: 4000.0
+        currency: USD

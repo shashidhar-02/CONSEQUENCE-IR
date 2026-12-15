@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-07-declare-maintenance
+intent: Declare scheduled 30-minute maintenance window.
+
+authority:
+  principal: rel-mgr@example.internal
+  scopes: [status:maintenance]
+  approval: CAB-707
+
+budget:
+  messages:
+    max: 3
+
+resources:
+  ext://statuspage/api:
+    kind: status_page
+    sensitivity: public
+    boundary: external
+
+actions:
+  - id: declare_maintenance
+    name: declare_maintenance
+    targets: [ext://statuspage/api]
+    reversibility: R6
+    availability_impact: none
+    estimated_users: 5000
+    idempotency:
+      mode: safe_retry
+    preconditions: [cab_approved]
+    postconditions: [notice_published]
+    effects:
+      - kind: PUBLICATION
+        target: ext://statuspage/api
+        sensitivity: public
+        records: 1
+        messages: 1

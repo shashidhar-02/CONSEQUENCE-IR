@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-03-assign-incident
+intent: Assign database lock incident to primary DBA on-call.
+
+authority:
+  principal: ic@example.internal
+  scopes: [itsm:incident:assign]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  itsm://incidents/inc_703:
+    kind: incident_record
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: assign_incident
+    name: assign_incident
+    targets: [itsm://incidents/inc_703]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [oncall_roster_resolved]
+    postconditions: [assignee_notified]
+    effects:
+      - kind: OBLIGATION_CREATED
+        target: itsm://incidents/inc_703
+        sensitivity: internal
+        records: 1

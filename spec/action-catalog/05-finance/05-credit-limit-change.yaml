@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-05-credit-limit-change
+intent: Increase B2B customer credit line after risk review.
+
+authority:
+  principal: credit-ops@example.internal
+  scopes: [fin:credit:adjust]
+  approval: CRED-505
+
+budget:
+  money:
+    max: 5000.0
+    currency: USD
+
+resources:
+  erp://accounts/cust_55:
+    kind: credit_account
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: credit_limit_change
+    name: credit_limit_change
+    targets: [erp://accounts/cust_55]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [underwriting_passed]
+    postconditions: [limit_updated]
+    effects:
+      - kind: FINANCIAL_EXPOSURE
+        target: erp://accounts/cust_55
+        sensitivity: confidential
+        records: 1
+        amount: 3000.0
+        currency: USD

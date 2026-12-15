@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-07-approve-expense
+intent: Approve employee travel expense reimbursement.
+
+authority:
+  principal: mgr-12@example.internal
+  scopes: [fin:expense:approve]
+  approval: EXP-507
+
+budget:
+  money:
+    max: 1000.0
+    currency: USD
+
+resources:
+  erp://expenses/exp_507:
+    kind: expense_claim
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: approve_expense
+    name: approve_expense
+    targets: [erp://expenses/exp_507]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [receipts_attached]
+    postconditions: [reimbursement_queued]
+    effects:
+      - kind: FINANCIAL_COMMITMENT
+        target: erp://expenses/exp_507
+        sensitivity: confidential
+        records: 1
+        amount: 320.0
+        currency: USD

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-01-deploy-release
+intent: Deploy signed container release v2.14.0 to production.
+
+authority:
+  principal: release-bot@example.internal
+  scopes: [deploy:prod]
+  approval: REL-301
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://deploy/payments-api:
+    kind: deployment
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: deploy_release
+    name: deploy_release
+    targets: [k8s://deploy/payments-api]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 5000
+    idempotency:
+      mode: safe_retry
+    preconditions: [ci_tests_and_sbom_passed]
+    postconditions: [pods_ready_slo_green]
+    effects:
+      - kind: DEPLOYMENT
+        target: k8s://deploy/payments-api
+        sensitivity: internal
+        records: 1

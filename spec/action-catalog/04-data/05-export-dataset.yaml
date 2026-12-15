@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 04-05-export-dataset
+intent: Export anonymized telemetry dataset to internal bucket.
+
+authority:
+  principal: analytics@example.internal
+  scopes: [data:export:internal]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  s3://internal-bi/metrics.parquet:
+    kind: object_store
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: export_dataset
+    name: export_dataset
+    targets: [s3://internal-bi/metrics.parquet]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [pii_scrubbed]
+    postconditions: [parquet_written]
+    effects:
+      - kind: CREATE
+        target: s3://internal-bi/metrics.parquet
+        sensitivity: internal
+        records: 1

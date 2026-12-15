@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-06-share-dataset
+intent: Share quarterly aggregate dataset with external partner.
+
+authority:
+  principal: data-lead@example.internal
+  scopes: [data:share:partner]
+  approval: DPA-406
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  partner://sftp/q4-agg:
+    kind: partner_share
+    sensitivity: confidential
+    boundary: external
+
+actions:
+  - id: share_dataset
+    name: share_dataset
+    targets: [partner://sftp/q4-agg]
+    reversibility: R6
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: conditional_retry
+    preconditions: [dpa_contract_active]
+    postconditions: [checksum_acknowledged]
+    effects:
+      - kind: DATA_EGRESS
+        target: partner://sftp/q4-agg
+        sensitivity: confidential
+        records: 1

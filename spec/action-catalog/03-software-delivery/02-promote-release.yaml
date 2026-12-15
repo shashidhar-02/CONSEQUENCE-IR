@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-02-promote-release
+intent: Promote release v2.14.0 from canary ring to full fleet.
+
+authority:
+  principal: release-lead@example.internal
+  scopes: [deploy:promote]
+  approval: REL-302
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://deploy/payments-api:
+    kind: deployment
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: promote_release
+    name: promote_release
+    targets: [k8s://deploy/payments-api]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 20000
+    idempotency:
+      mode: safe_retry
+    preconditions: [canary_slo_healthy_30m]
+    postconditions: [all_replicas_v2_14]
+    effects:
+      - kind: DEPLOYMENT
+        target: k8s://deploy/payments-api
+        sensitivity: internal
+        records: 1

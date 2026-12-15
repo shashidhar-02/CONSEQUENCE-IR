@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 07-08-change-service-ownership
+intent: Transfer billing-worker ownership to Core Payments team.
+
+authority:
+  principal: eng-dir@example.internal
+  scopes: [catalog:owner:set]
+  approval: ORG-708
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  catalog://services/billing-worker:
+    kind: service_catalog
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: change_service_ownership
+    name: change_service_ownership
+    targets: [catalog://services/billing-worker]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [new_team_oncall_ready]
+    postconditions: [catalog_updated]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: catalog://services/billing-worker
+        sensitivity: internal
+        records: 1

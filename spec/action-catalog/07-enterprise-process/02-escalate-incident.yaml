@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-02-escalate-incident
+intent: Escalate SEV-2 checkout latency incident to SEV-1.
+
+authority:
+  principal: ic@example.internal
+  scopes: [itsm:incident:escalate]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  itsm://incidents/inc_702:
+    kind: incident_record
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: escalate_incident
+    name: escalate_incident
+    targets: [itsm://incidents/inc_702]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [slo_breach_confirmed]
+    postconditions: [sev1_declared]
+    effects:
+      - kind: UPDATE
+        target: itsm://incidents/inc_702
+        sensitivity: internal
+        records: 1

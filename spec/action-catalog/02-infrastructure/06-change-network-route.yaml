@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-06-change-network-route
+intent: Update VPC route table for private peering link.
+
+authority:
+  principal: netops@example.internal
+  scopes: [infra:route:update]
+  approval: CAB-206
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  net://rtb/vpc-core-01:
+    kind: network_route
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_network_route
+    name: change_network_route
+    targets: [net://rtb/vpc-core-01]
+    reversibility: R3
+    availability_impact: partial_outage
+    estimated_users: 3000
+    idempotency:
+      mode: conditional_retry
+    preconditions: [peering_active]
+    postconditions: [route_propagated]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: net://rtb/vpc-core-01
+        sensitivity: restricted
+        records: 1

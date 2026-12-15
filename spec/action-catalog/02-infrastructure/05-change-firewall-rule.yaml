@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-05-change-firewall-rule
+intent: Restrict ingress CIDR on database security group.
+
+authority:
+  principal: netsec@example.internal
+  scopes: [infra:fw:update]
+  approval: SEC-205
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  net://sg/prod-db-ingress:
+    kind: firewall_rule
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_firewall_rule
+    name: change_firewall_rule
+    targets: [net://sg/prod-db-ingress]
+    reversibility: R2
+    availability_impact: degraded
+    estimated_users: 100
+    idempotency:
+      mode: safe_retry
+    preconditions: [app_cidrs_allowlisted]
+    postconditions: [rule_enforced]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: net://sg/prod-db-ingress
+        sensitivity: restricted
+        records: 1

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-06-issue-privileged-access
+intent: Issue time-bound break-glass admin elevation.
+
+authority:
+  principal: sre-lead@example.internal
+  scopes: [iam:jit:elevate]
+  approval: INC-904
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://jit/prod-admin-session:
+    kind: privileged_session
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: issue_privileged_access
+    name: issue_privileged_access
+    targets: [idp://jit/prod-admin-session]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [incident_sev1_active]
+    postconditions: [jit_lease_issued]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://jit/prod-admin-session
+        sensitivity: restricted
+        records: 1

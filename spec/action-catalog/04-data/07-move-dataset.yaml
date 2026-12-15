@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 04-07-move-dataset
+intent: Migrate archival logs to cold storage tier.
+
+authority:
+  principal: storage-ops@example.internal
+  scopes: [data:move]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  s3://archive-cold/logs-2025:
+    kind: object_store
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: move_dataset
+    name: move_dataset
+    targets: [s3://archive-cold/logs-2025]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [checksum_verified]
+    postconditions: [objects_archived]
+    effects:
+      - kind: UPDATE
+        target: s3://archive-cold/logs-2025
+        sensitivity: internal
+        records: 1

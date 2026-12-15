@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-08-restore-access
+intent: Lift quarantine after clean EDR remediation scan.
+
+authority:
+  principal: soc-lead@example.internal
+  scopes: [sec:edr:unquarantine]
+  approval: SOC-608
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  edr://hosts/ws-449:
+    kind: endpoint
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: restore_access
+    name: restore_access
+    targets: [edr://hosts/ws-449]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [clean_scan_attached]
+    postconditions: [host_online]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: edr://hosts/ws-449
+        sensitivity: restricted
+        records: 1

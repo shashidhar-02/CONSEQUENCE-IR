@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-10-send-status-update
+intent: Send customer incident resolution summary.
+
+authority:
+  principal: comms-lead@example.internal
+  scopes: [comms:status]
+  approval: INC-710
+
+budget:
+  messages:
+    max: 5
+
+resources:
+  ext://statuspage/subscribers:
+    kind: notification_channel
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: send_status_update
+    name: send_status_update
+    targets: [ext://statuspage/subscribers]
+    reversibility: R6
+    availability_impact: none
+    estimated_users: 500
+    idempotency:
+      mode: unsafe_retry
+    preconditions: [rc_verified]
+    postconditions: [update_delivered]
+    effects:
+      - kind: EXTERNAL_COMMUNICATION
+        target: ext://statuspage/subscribers
+        sensitivity: internal
+        records: 1
+        messages: 1

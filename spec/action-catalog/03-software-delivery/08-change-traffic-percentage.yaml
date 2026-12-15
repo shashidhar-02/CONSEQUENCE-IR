@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 03-08-change-traffic-percentage
+intent: Shift 25% ingress traffic to green deployment.
+
+authority:
+  principal: release-bot@example.internal
+  scopes: [traffic:shift]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  mesh://vs/checkout-route:
+    kind: traffic_route
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: change_traffic_percentage
+    name: change_traffic_percentage
+    targets: [mesh://vs/checkout-route]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 5000
+    idempotency:
+      mode: safe_retry
+    preconditions: [green_health_ok]
+    postconditions: [weight_25pct_verified]
+    effects:
+      - kind: DEPLOYMENT
+        target: mesh://vs/checkout-route
+        sensitivity: internal
+        records: 1

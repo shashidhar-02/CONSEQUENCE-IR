@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-03-delete-record
+intent: Execute GDPR erasure request on customer profile.
+
+authority:
+  principal: privacy-ops@example.internal
+  scopes: [data:record:delete]
+  approval: DSAR-403
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://customers/cust_881:
+    kind: database_record
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: delete_record
+    name: delete_record
+    targets: [db://customers/cust_881]
+    reversibility: R5
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: conditional_retry
+    preconditions: [dsar_identity_verified]
+    postconditions: [pii_tombstoned]
+    effects:
+      - kind: DELETE
+        target: db://customers/cust_881
+        sensitivity: confidential
+        records: 1

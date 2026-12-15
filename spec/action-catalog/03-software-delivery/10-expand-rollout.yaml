@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-10-expand-rollout
+intent: Expand regional rollout from us-east-1 to eu-west-1.
+
+authority:
+  principal: release-lead@example.internal
+  scopes: [deploy:expand]
+  approval: REL-310
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://fleet/eu-west-1:
+    kind: deployment_ring
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: expand_rollout
+    name: expand_rollout
+    targets: [k8s://fleet/eu-west-1]
+    reversibility: R2
+    availability_impact: degraded
+    estimated_users: 15000
+    idempotency:
+      mode: safe_retry
+    preconditions: [us_east_soak_passed]
+    postconditions: [eu_west_healthy]
+    effects:
+      - kind: DEPLOYMENT
+        target: k8s://fleet/eu-west-1
+        sensitivity: internal
+        records: 1

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-05-rotate-kms-key
+intent: Schedule KMS data encryption key rotation.
+
+authority:
+  principal: crypto-ops@example.internal
+  scopes: [sec:kms:rotate]
+  approval: SEC-605
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  kms://keys/prod-data-cmk:
+    kind: kms_key
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: rotate_kms_key
+    name: rotate_kms_key
+    targets: [kms://keys/prod-data-cmk]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [old_key_version_retained]
+    postconditions: [new_key_version_primary]
+    effects:
+      - kind: CREDENTIAL_USE
+        target: kms://keys/prod-data-cmk
+        sensitivity: restricted
+        records: 1

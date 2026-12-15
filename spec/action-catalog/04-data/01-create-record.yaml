@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 04-01-create-record
+intent: Create customer support audit entry in ledger.
+
+authority:
+  principal: support-svc@example.internal
+  scopes: [data:record:create]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://support/audit_log:
+    kind: database_table
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: create_record
+    name: create_record
+    targets: [db://support/audit_log]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [schema_valid]
+    postconditions: [row_persisted]
+    effects:
+      - kind: CREATE
+        target: db://support/audit_log
+        sensitivity: internal
+        records: 1

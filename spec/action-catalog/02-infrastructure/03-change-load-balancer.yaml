@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-03-change-load-balancer
+intent: Update ALB target group health check threshold.
+
+authority:
+  principal: netops@example.internal
+  scopes: [infra:lb:update]
+  approval: CAB-203
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  cloud://alb/edge-ingress:
+    kind: load_balancer
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: change_load_balancer
+    name: change_load_balancer
+    targets: [cloud://alb/edge-ingress]
+    reversibility: R2
+    availability_impact: degraded
+    estimated_users: 5000
+    idempotency:
+      mode: safe_retry
+    preconditions: [staging_verified]
+    postconditions: [targets_healthy]
+    effects:
+      - kind: INFRASTRUCTURE_MUTATION
+        target: cloud://alb/edge-ingress
+        sensitivity: internal
+        records: 1

@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-03-grant-role
+intent: Grant read-only analytics role to engineer.
+
+authority:
+  principal: iam-admin@example.internal
+  scopes: [iam:role:grant]
+  approval: REQ-901
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://roles/analytics-reader:
+    kind: iam_role
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: grant_role
+    name: grant_role
+    targets: [idp://roles/analytics-reader]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [manager_approved]
+    postconditions: [role_bound]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://roles/analytics-reader
+        sensitivity: internal
+        records: 1

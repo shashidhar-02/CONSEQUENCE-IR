@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-10-delete-resource
+intent: Decommission retired stateless preview cluster.
+
+authority:
+  principal: platform-eng@example.internal
+  scopes: [infra:cluster:delete]
+  approval: DECOM-210
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  k8s://cluster/preview-old:
+    kind: kubernetes_cluster
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: delete_resource
+    name: delete_resource
+    targets: [k8s://cluster/preview-old]
+    reversibility: R5
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: conditional_retry
+    preconditions: [inactivity_watch_window_passed]
+    postconditions: [cluster_removed]
+    effects:
+      - kind: DELETE
+        target: k8s://cluster/preview-old
+        sensitivity: internal
+        records: 1

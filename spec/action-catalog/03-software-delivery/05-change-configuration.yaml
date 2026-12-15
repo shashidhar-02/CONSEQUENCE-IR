@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-05-change-configuration
+intent: Update connection pool timeout in runtime config.
+
+authority:
+  principal: sre@example.internal
+  scopes: [config:update]
+  approval: CHG-305
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  cfg://prod/orders-timeout:
+    kind: config_map
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: change_configuration
+    name: change_configuration
+    targets: [cfg://prod/orders-timeout]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1000
+    idempotency:
+      mode: safe_retry
+    preconditions: [schema_validated]
+    postconditions: [config_reloaded]
+    effects:
+      - kind: CODE_MUTATION
+        target: cfg://prod/orders-timeout
+        sensitivity: internal
+        records: 1

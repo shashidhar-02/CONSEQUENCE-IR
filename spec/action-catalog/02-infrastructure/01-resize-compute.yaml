@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 02-01-resize-compute
+intent: Scale stateless API node group instance type up.
+
+authority:
+  principal: sre@example.internal
+  scopes: [infra:compute:resize]
+  approval: CAB-201
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  cloud://asg/api-workers:
+    kind: compute_cluster
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: resize_compute
+    name: resize_compute
+    targets: [cloud://asg/api-workers]
+    reversibility: R2
+    availability_impact: degraded
+    estimated_users: 2000
+    idempotency:
+      mode: safe_retry
+    preconditions: [capacity_quota_ok]
+    postconditions: [nodes_healthy]
+    effects:
+      - kind: RESOURCE_ALLOCATION
+        target: cloud://asg/api-workers
+        sensitivity: internal
+        records: 1

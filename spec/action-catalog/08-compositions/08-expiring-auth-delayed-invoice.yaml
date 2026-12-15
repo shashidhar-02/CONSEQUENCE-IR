@@ -1,0 +1,16 @@
+schema_version: "0.1"
+id: 08-08-expiring-auth-delayed-invoice
+intent: Issue invoice with delayed collection consequence under expiring delegation.
+authority:
+  principal: billing-delegate@example.internal
+  expiry: "2026-12-16T00:00:00Z"
+  approval: FIN-808
+actions:
+  - id: issue_inv
+    reversibility: R3
+    effects:
+      - kind: FINANCIAL_COMMITMENT
+        target: erp://invoices/inv_808
+        amount: 900.0
+        currency: USD
+        temporal: delayed

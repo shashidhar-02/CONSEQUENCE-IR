@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 01-08-delegate-authority
+intent: Delegate bounded refund approval authority during PTO.
+
+authority:
+  principal: finance-dir@example.internal
+  scopes: [iam:delegate:grant]
+  approval: DEL-906
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://delegations/fin-refunds:
+    kind: delegation_policy
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: delegate_authority
+    name: delegate_authority
+    targets: [idp://delegations/fin-refunds]
+    reversibility: R1
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [expiry_bounded]
+    postconditions: [delegation_active]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://delegations/fin-refunds
+        sensitivity: confidential
+        records: 1

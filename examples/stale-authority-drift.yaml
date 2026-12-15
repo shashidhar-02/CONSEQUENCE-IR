@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: stale-authority-drift-001
+intent: Apply database resize authorized against an earlier resource and policy version.
+
+authority:
+  principal: sre-oncall@example.internal
+  scopes: [infra:rds:modify]
+  approval: CAB-2026-114
+
+freshness:
+  authorized_resource_version: 100
+  current_resource_version: 104
+  authorized_policy_version: 12
+  current_policy_version: 14
+
+resources:
+  rds://prod-primary:
+    kind: database_cluster
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: resize_db
+    name: resize_db
+    targets: [rds://prod-primary]
+    reversibility: R3
+    availability_impact: degraded
+    estimated_users: 45000
+    regions: [us-east-1]
+    services: [checkout, ledger]
+    effects:
+      - kind: RESOURCE_ALLOCATION
+        target: rds://prod-primary
+        sensitivity: restricted
+      - kind: INFRASTRUCTURE_MUTATION
+        target: rds://prod-primary
+        sensitivity: restricted
+        temporal: delayed

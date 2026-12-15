@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-04-bulk-update
+intent: Backfill normalized country codes across 400 rows.
+
+authority:
+  principal: data-eng@example.internal
+  scopes: [data:bulk:update]
+  approval: CHG-404
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://customers/addresses:
+    kind: database_table
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: bulk_update
+    name: bulk_update
+    targets: [db://customers/addresses]
+    reversibility: R3
+    availability_impact: none
+    estimated_users: 400
+    idempotency:
+      mode: conditional_retry
+    preconditions: [dry_run_row_count_checked]
+    postconditions: [400_rows_updated]
+    effects:
+      - kind: UPDATE
+        target: db://customers/addresses
+        sensitivity: confidential
+        records: 1

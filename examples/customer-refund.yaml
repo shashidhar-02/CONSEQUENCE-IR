@@ -1,0 +1,105 @@
+schema_version: "0.1"
+id: customer-refund-001
+intent: Refund the customer for duplicate charge and send confirmation email.
+
+authority:
+  principal: support-lead@example.internal
+  delegate: support-agent-01
+  delegator: support-lead@example.internal
+  scopes: [billing:refund:bounded, crm:read, comms:transactional]
+  approval: ticket-CHG-4821
+
+budget:
+  money:
+    max: 500.0
+    currency: USD
+  messages:
+    max: 5
+  records_modified:
+    max: 10
+  destructive_actions:
+    max: 0
+
+resources:
+  crm://customers/cust_904:
+    kind: customer_record
+    sensitivity: confidential
+    boundary: internal
+    data_classes: [pii]
+  db://orders/ord_18321:
+    kind: order_record
+    sensitivity: internal
+    boundary: internal
+  ledger://merchant/main:
+    kind: payment_ledger
+    sensitivity: confidential
+    boundary: external
+    data_classes: [financial]
+  ext://smtp/customer-notifications:
+    kind: email_gateway
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: read_customer
+    name: read_customer
+    targets: [crm://customers/cust_904]
+    reversibility: R0
+    idempotency:
+      mode: safe_retry
+    effects:
+      - kind: READ
+        target: crm://customers/cust_904
+        sensitivity: confidential
+        data_class: pii
+        records: 1
+
+  - id: update_order
+    name: update_order
+    depends_on: [read_customer]
+    targets: [db://orders/ord_18321]
+    reversibility: R2
+    idempotency:
+      mode: safe_retry
+      key_spec: order_id+revision
+    effects:
+      - kind: UPDATE
+        target: db://orders/ord_18321
+        sensitivity: internal
+        records: 1
+
+  - id: create_refund
+    name: create_refund
+    depends_on: [update_order]
+    targets: [ledger://merchant/main]
+    reversibility: R3
+    idempotency:
+      mode: safe_retry
+      key_spec: refund_ord_18321
+      deduplication_window: 24h
+      replay_policy: return_cached
+    effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://merchant/main
+        sensitivity: confidential
+        data_class: financial
+        amount: 149.0
+        currency: USD
+      - kind: OBLIGATION_REMOVED
+        target: db://orders/ord_18321
+        sensitivity: internal
+        records: 1
+
+  - id: send_email
+    name: send_email
+    depends_on: [create_refund]
+    targets: [ext://smtp/customer-notifications]
+    reversibility: R6
+    idempotency:
+      mode: unsafe_retry
+      replay_policy: reconcile_first
+    effects:
+      - kind: EXTERNAL_COMMUNICATION
+        target: ext://smtp/customer-notifications
+        sensitivity: internal
+        messages: 1

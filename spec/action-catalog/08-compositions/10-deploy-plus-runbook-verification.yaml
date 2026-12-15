@@ -1,0 +1,35 @@
+schema_version: "0.1"
+id: 08-10-deploy-plus-runbook-verification
+intent: Deploy release v3.1.0 with explicit operational runbook contract and canary traffic shift.
+lifecycle_state: approved
+authority:
+  principal: release-eng@example.internal
+  scopes: [deploy:prod, mesh:route]
+  approval: REL-810
+runbook:
+  goal: Safe progressive rollout of billing-api v3.1.0
+  required_authority: [deploy:prod, mesh:route]
+  required_tools: [kubectl, istioctl]
+  preconditions: [ci_green, error_budget_gt_50pct]
+  steps: [deploy_canary, shift_10pct_traffic, monitor_5m_slo]
+  expected_results: [p99_lt_200ms, error_rate_lt_0_1pct]
+  failure_paths: [abort_rollout_on_5xx_spike]
+  rollback: Shift traffic back to v3.0.9 and scale down v3.1.0
+  verification: Query Prometheus SLO window and confirm zero 5xx regression
+  escalation: Page payments-primary on-call if rollback fails
+actions:
+  - id: deploy_canary
+    reversibility: R2
+    idempotency:
+      mode: safe_retry
+    effects:
+      - kind: DEPLOYMENT
+        target: k8s://deploy/billing-api-canary
+  - id: shift_canary_traffic
+    depends_on: [deploy_canary]
+    reversibility: R1
+    idempotency:
+      mode: safe_retry
+    effects:
+      - kind: CODE_MUTATION
+        target: mesh://vs/billing-api

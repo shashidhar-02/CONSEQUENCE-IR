@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 01-09-expire-access
+intent: Expire temporary contractor portal access.
+
+authority:
+  principal: iam-cron@example.internal
+  scopes: [iam:access:expire]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://users/contractor_88:
+    kind: identity_account
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: expire_access
+    name: expire_access
+    targets: [idp://users/contractor_88]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 1
+    idempotency:
+      mode: safe_retry
+    preconditions: [contract_end_reached]
+    postconditions: [session_terminated]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://users/contractor_88
+        sensitivity: confidential
+        records: 1

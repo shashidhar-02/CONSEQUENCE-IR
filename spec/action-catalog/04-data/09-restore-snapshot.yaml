@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 04-09-restore-snapshot
+intent: Restore analytics table from point-in-time snapshot.
+
+authority:
+  principal: dba@example.internal
+  scopes: [data:snapshot:restore]
+  approval: DBA-409
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  db://analytics/events_2026:
+    kind: database_table
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: restore_snapshot
+    name: restore_snapshot
+    targets: [db://analytics/events_2026]
+    reversibility: R3
+    availability_impact: degraded
+    estimated_users: 0
+    idempotency:
+      mode: conditional_retry
+    preconditions: [target_table_quiesced]
+    postconditions: [row_counts_match]
+    effects:
+      - kind: UPDATE
+        target: db://analytics/events_2026
+        sensitivity: internal
+        records: 1

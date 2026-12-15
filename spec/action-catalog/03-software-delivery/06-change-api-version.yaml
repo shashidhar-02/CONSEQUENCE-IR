@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 03-06-change-api-version
+intent: Switch webhook dispatcher default to API v2026-10.
+
+authority:
+  principal: api-owner@example.internal
+  scopes: [api:version:set]
+  approval: CAB-306
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  api://webhooks/default-ver:
+    kind: api_config
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: change_api_version
+    name: change_api_version
+    targets: [api://webhooks/default-ver]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 400
+    idempotency:
+      mode: safe_retry
+    preconditions: [consumers_migrated]
+    postconditions: [v2026_10_active]
+    effects:
+      - kind: CODE_MUTATION
+        target: api://webhooks/default-ver
+        sensitivity: internal
+        records: 1

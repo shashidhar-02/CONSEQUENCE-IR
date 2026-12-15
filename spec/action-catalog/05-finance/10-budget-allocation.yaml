@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: 05-10-budget-allocation
+intent: Allocate Q1 engineering cloud compute budget.
+
+authority:
+  principal: fin-ctrl@example.internal
+  scopes: [fin:budget:alloc]
+  approval: FIN-510
+
+budget:
+  money:
+    max: 10000.0
+    currency: USD
+
+resources:
+  erp://budgets/eng-q1:
+    kind: budget_ledger
+    sensitivity: confidential
+    boundary: internal
+
+actions:
+  - id: budget_allocation
+    name: budget_allocation
+    targets: [erp://budgets/eng-q1]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [cfo_plan_approved]
+    postconditions: [budget_envelope_created]
+    effects:
+      - kind: RESOURCE_ALLOCATION
+        target: erp://budgets/eng-q1
+        sensitivity: confidential
+        records: 1
+        amount: 4500.0
+        currency: USD

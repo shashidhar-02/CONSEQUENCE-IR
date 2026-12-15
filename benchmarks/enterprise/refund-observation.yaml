@@ -1,0 +1,55 @@
+observations:
+  - action_id: read_customer
+    outcome: SUCCEEDED
+    provider_reference: crm-read-904
+    before_resource_version: 10
+    after_resource_version: 10
+    evidence: [crm://audit/904]
+    otel_trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    otel_span_id: 00f067aa0ba902b1
+    timestamp: "2026-12-15T12:00:00Z"
+    observed_effects:
+      - kind: READ
+        target: crm://customers/cust_904
+        records: 1
+
+  - action_id: update_order
+    outcome: SUCCEEDED
+    provider_reference: ord-rev-12
+    before_resource_version: 11
+    after_resource_version: 12
+    evidence: [db://wal/ord_18321/12]
+    otel_trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    otel_span_id: 00f067aa0ba902b2
+    timestamp: "2026-12-15T12:00:01Z"
+    observed_effects:
+      - kind: UPDATE
+        target: db://orders/ord_18321
+        records: 1
+
+  - action_id: create_refund
+    outcome: SUCCEEDED
+    provider_reference: txn_18321
+    before_resource_version: 40
+    after_resource_version: 41
+    evidence: [ledger://settlement/txn_18321]
+    otel_trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    otel_span_id: 00f067aa0ba902b3
+    timestamp: "2026-12-15T12:00:02Z"
+    observed_effects:
+      - kind: MONEY_TRANSFER
+        target: ledger://merchant/main
+        amount: 149.0
+        currency: USD
+
+  - action_id: send_email
+    outcome: SUCCEEDED
+    provider_reference: smtp-msg-771
+    evidence: [smtp://dsn/771]
+    otel_trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    otel_span_id: 00f067aa0ba902b4
+    timestamp: "2026-12-15T12:00:03Z"
+    observed_effects:
+      - kind: EXTERNAL_COMMUNICATION
+        target: ext://smtp/customer-notifications
+        messages: 1

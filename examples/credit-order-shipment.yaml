@@ -1,0 +1,65 @@
+schema_version: "0.1"
+id: credit-order-shipment-001
+intent: Raise customer credit limit, approve large purchase order, and release warehouse inventory.
+
+authority:
+  principal: ops-manager@example.internal
+  scopes: [credit:adjust, orders:approve, warehouse:release]
+
+budget:
+  money:
+    max: 10000.0
+    currency: USD
+
+resources:
+  erp://accounts/acct_771:
+    kind: credit_account
+    sensitivity: confidential
+    boundary: internal
+    data_classes: [financial]
+  erp://orders/po_9921:
+    kind: purchase_order
+    sensitivity: internal
+    boundary: internal
+  wms://inventory/sku_400:
+    kind: physical_inventory
+    sensitivity: internal
+    boundary: external
+
+actions:
+  - id: increase_credit_limit
+    name: increase_credit_limit
+    targets: [erp://accounts/acct_771]
+    reversibility: R2
+    effects:
+      - kind: FINANCIAL_EXPOSURE
+        target: erp://accounts/acct_771
+        sensitivity: confidential
+        data_class: financial
+        amount: 8000.0
+        currency: USD
+
+  - id: approve_order
+    name: approve_order
+    depends_on: [increase_credit_limit]
+    targets: [erp://orders/po_9921]
+    reversibility: R3
+    effects:
+      - kind: FINANCIAL_COMMITMENT
+        target: erp://orders/po_9921
+        sensitivity: internal
+        data_class: financial
+        amount: 7500.0
+        currency: USD
+
+  - id: release_inventory
+    name: release_inventory
+    depends_on: [approve_order]
+    targets: [wms://inventory/sku_400]
+    reversibility: R5
+    external_boundary: true
+    effects:
+      - kind: OBLIGATION_CREATED
+        target: wms://inventory/sku_400
+        sensitivity: internal
+        records: 150

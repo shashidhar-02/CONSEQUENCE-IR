@@ -1,0 +1,36 @@
+schema_version: "0.1"
+id: 07-01-create-ticket
+intent: Create tracked production incident ticket.
+
+authority:
+  principal: oncall@example.internal
+  scopes: [itsm:ticket:create]
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  itsm://tickets/inc_701:
+    kind: incident_ticket
+    sensitivity: internal
+    boundary: internal
+
+actions:
+  - id: create_ticket
+    name: create_ticket
+    targets: [itsm://tickets/inc_701]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 0
+    idempotency:
+      mode: safe_retry
+    preconditions: [alert_context_attached]
+    postconditions: [ticket_opened]
+    effects:
+      - kind: OBLIGATION_CREATED
+        target: itsm://tickets/inc_701
+        sensitivity: internal
+        records: 1

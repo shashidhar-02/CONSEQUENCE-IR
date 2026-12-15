@@ -1,0 +1,37 @@
+schema_version: "0.1"
+id: 06-04-change-security-policy
+intent: Require FIDO2 MFA for production bastion access.
+
+authority:
+  principal: ciso-office@example.internal
+  scopes: [sec:policy:update]
+  approval: SEC-604
+
+budget:
+  records_modified:
+    max: 500
+  destructive_actions:
+    max: 1
+
+resources:
+  idp://policies/bastion-mfa:
+    kind: security_policy
+    sensitivity: restricted
+    boundary: internal
+
+actions:
+  - id: change_security_policy
+    name: change_security_policy
+    targets: [idp://policies/bastion-mfa]
+    reversibility: R2
+    availability_impact: none
+    estimated_users: 40
+    idempotency:
+      mode: safe_retry
+    preconditions: [hardware_keys_enrolled]
+    postconditions: [mfa_enforced]
+    effects:
+      - kind: AUTHORITY_CHANGE
+        target: idp://policies/bastion-mfa
+        sensitivity: restricted
+        records: 1

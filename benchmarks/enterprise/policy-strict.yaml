@@ -1,0 +1,12 @@
+id: enterprise-prod-policy
+version: 1
+max_auto_reversibility: R3
+max_allowed_reversibility: R6
+forbid_data_flow_escalation: true
+require_approval_for_trust_boundary: true
+forbid_provenance_conflict: true
+enforce_budgets: true
+require_fresh_state: true
+approval_required_effects: [DELETE, AUTHORITY_CHANGE, SECRET_ACCESS]
+forbidden_target_prefixes: [vault://prod-master/]
+required_scopes: []
