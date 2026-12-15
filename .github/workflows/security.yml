@@ -1,0 +1,44 @@
+name: Security and Supply-Chain Invariants
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+
+jobs:
+  security-checks:
+    name: Zero-Dependency, Unsafe-Forbid, and Tamper Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify unsafe_code is forbidden in Cargo.toml
+        run: grep -q 'unsafe_code = "forbid"' Cargo.toml
+
+      - name: Verify zero third-party external crate dependencies
+        run: |
+          external=$(cargo metadata --format-version 1 --no-deps | python3 -c "import sys,json; m=json.load(sys.stdin); print(sum(len([d for d in p['dependencies'] if not d.get('path')]) for p in m['packages']))")
+          echo "External non-path dependencies: $external"
+          test "$external" = "0"
+
+      - name: Run conformance, failure-injection, and parser adversarial tests
+        run: cargo test --workspace
+
+      - name: Verify receipt tamper detection rejects modified receipts
+        shell: bash
+        run: |
+          cargo run -p cir-cli -- receipt examples/customer-refund.yaml --observation benchmarks/enterprise/refund-observation.yaml > valid_receipt.json
+          cargo run -p cir-cli -- verify-receipt valid_receipt.json
+          sed 's/"verified": true/"verified": false/' valid_receipt.json > tampered_receipt.json
+          if cargo run -p cir-cli -- verify-receipt tampered_receipt.json; then
+            echo "ERROR: tampered receipt was accepted"
+            exit 1
+          fi
+          echo "Tampered receipt rejected as expected."

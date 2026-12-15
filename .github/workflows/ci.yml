@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: Build, Lint, Test, and Conformance (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy with warnings denied
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace unit, integration, and conformance tests
+        run: cargo test --workspace
+
+      - name: Build offline cir CLI
+        run: cargo build --release -p cir-cli
+
+      - name: Validate and analyze 80+ enterprise catalog scenarios
+        run: cargo run --release -p cir-cli -- catalog-check spec/action-catalog
+
+      - name: Run V0.1 deterministic offline demo
+        run: cargo run --release -p cir-cli -- demo
+
+      - name: Verify policy, verification, receipt digest, OTel observe, and adapters
+        shell: bash
+        run: |
+          cargo run --release -p cir-cli -- policy examples/customer-refund.yaml --policy benchmarks/enterprise/policy-strict.yaml
+          cargo run --release -p cir-cli -- verify examples/customer-refund.yaml --observation benchmarks/enterprise/refund-observation.yaml
+          cargo run --release -p cir-cli -- receipt examples/customer-refund.yaml --observation benchmarks/enterprise/refund-observation.yaml --policy-version 1 > receipt.json
+          cargo run --release -p cir-cli -- verify-receipt receipt.json
+          cargo run --release -p cir-cli -- observe examples/customer-refund.yaml --observation benchmarks/enterprise/refund-observation.yaml > spans.json
+          cargo run --release -p cir-cli -- adapt --from mcp benchmarks/enterprise/mcp-tools.json
+          cargo run --release -p cir-cli -- adapt --from openapi benchmarks/enterprise/openapi-billing.json
+          cargo run --release -p cir-cli -- adapt --from terraform benchmarks/enterprise/terraform-plan.json
+
+      - name: Verify deterministic byte-identical outputs across runs
+        shell: bash
+        run: |
+          cargo run --release -p cir-cli -- analyze examples/data-exfiltration-chain.yaml --format json > run1.json || true
+          cargo run --release -p cir-cli -- analyze examples/data-exfiltration-chain.yaml --format json > run2.json || true
+          diff -u run1.json run2.json
+          cargo run --release -p cir-cli -- graph examples/data-exfiltration-chain.yaml --format dot > g1.dot
+          cargo run --release -p cir-cli -- graph examples/data-exfiltration-chain.yaml --format dot > g2.dot
+          diff -u g1.dot g2.dot
