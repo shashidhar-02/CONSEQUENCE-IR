@@ -1,0 +1,30 @@
+name: Feature or Semantic RFC
+description: Propose a new adapter, composition rule, or specification extension.
+title: "[rfc]: "
+labels: ["enhancement", "rfc"]
+body:
+  - type: textarea
+    id: gap
+    attributes:
+      label: Enterprise Requirement & Standards Gap
+      description: What concrete operational failure or gap does this address? Which existing standards were checked first?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Semantics / Design
+      description: Describe new IR fields, graph relations, composition rules, or adapter mappings.
+    validations:
+      required: true
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Architectural Invariants
+      options:
+        - label: Operates deterministically offline without LLM or network access
+          required: true
+        - label: Preserves provenance separation (DECLARED / INFERRED / OBSERVED / VERIFIED)
+          required: true
+        - label: Requires zero unnecessary third-party dependencies
+          required: true

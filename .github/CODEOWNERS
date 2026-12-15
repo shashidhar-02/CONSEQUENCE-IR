@@ -1,0 +1,9 @@
+# Default owner for all specification, core kernel, catalog, and CI files
+* @shashidhar-02
+
+/spec/ @shashidhar-02
+/docs/adr/ @shashidhar-02
+/docs/THREAT_MODEL.md @shashidhar-02
+/formal/ @shashidhar-02
+/.github/ @shashidhar-02
+/SECURITY.md @shashidhar-02

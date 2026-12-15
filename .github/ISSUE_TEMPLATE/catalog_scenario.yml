@@ -1,0 +1,28 @@
+name: Enterprise Action Catalog Scenario
+description: Propose a new synthetic enterprise scenario for spec/action-catalog/.
+title: "[catalog]: "
+labels: ["catalog", "conformance"]
+body:
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Domain Category
+      options:
+        - 01-identity
+        - 02-infrastructure
+        - 03-software-delivery
+        - 04-data
+        - 05-finance
+        - 06-security
+        - 07-enterprise-process
+        - 08-compositions
+    validations:
+      required: true
+  - type: textarea
+    id: scenario_yaml
+    attributes:
+      label: Synthetic Scenario YAML
+      description: Provide a non-sensitive synthetic scenario derived from production patterns (`cir validate` clean).
+      render: yaml
+    validations:
+      required: true

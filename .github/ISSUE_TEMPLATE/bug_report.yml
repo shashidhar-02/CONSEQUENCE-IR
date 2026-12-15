@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a deterministic analysis, parser, adapter, or verification defect.
+title: "[bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Defect Summary
+      description: Clear description of expected vs. actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal YAML / JSON Reproduction
+      description: Paste the minimal plan, observation, policy, or adapter input and `cir` command.
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CLI / Spec Version
+      description: Output of `cir --version` and OS/Rust version.
+      placeholder: "cir 0.1.0 (spec 0.1.0-draft, schema 0.1)"
+    validations:
+      required: true
