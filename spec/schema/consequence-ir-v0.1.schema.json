@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://consequence-ir.org/schemas/v0.1/plan.schema.json",
+  "title": "Consequence-IR Plan v0.1",
+  "type": "object",
+  "required": ["schema_version", "id", "intent", "authority", "actions"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1" },
+    "id": { "type": "string", "minLength": 1 },
+    "intent": { "type": "string", "minLength": 1 },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "proposed", "validated", "planned", "approved", "executing",
+        "partially_executed", "completed", "verified", "rolled_back",
+        "compensated", "reconciled", "rejected"
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "required": ["principal"],
+      "properties": {
+        "principal": { "type": "string", "minLength": 1 },
+        "delegate": { "type": "string" },
+        "delegator": { "type": "string" },
+        "scopes": { "type": "array", "items": { "type": "string" } },
+        "resource_scope": { "type": "string" },
+        "approval": { "type": "string" },
+        "expiry": { "type": "string" },
+        "revoked": { "type": "boolean" }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "properties": {
+        "authorized_resource_version": { "type": "integer", "minimum": 0 },
+        "current_resource_version": { "type": "integer", "minimum": 0 },
+        "authorized_policy_version": { "type": "integer", "minimum": 0 },
+        "current_policy_version": { "type": "integer", "minimum": 0 },
+        "etag": { "type": "string" }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "money": {
+          "type": "object",
+          "properties": {
+            "max": { "type": "number", "minimum": 0 },
+            "currency": { "type": "string" }
+          }
+        },
+        "messages": { "type": "object", "properties": { "max": { "type": "integer", "minimum": 0 } } },
+        "records_modified": { "type": "object", "properties": { "max": { "type": "integer", "minimum": 0 } } },
+        "destructive_actions": { "type": "object", "properties": { "max": { "type": "integer", "minimum": 0 } } },
+        "data_egress_mb": { "type": "object", "properties": { "max": { "type": "number", "minimum": 0 } } },
+        "high_risk_operations": { "type": "object", "properties": { "max": { "type": "integer", "minimum": 0 } } }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string" },
+          "sensitivity": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
+          "boundary": { "type": "string" },
+          "data_classes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "effects"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "targets": { "type": "array", "items": { "type": "string" } },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "consumes_from": { "type": "array", "items": { "type": "string" } },
+          "reversibility": { "type": "string", "enum": ["R0", "R1", "R2", "R3", "R4", "R5", "R6"] },
+          "availability_impact": { "type": "string", "enum": ["none", "degraded", "partial_outage", "full_outage"] },
+          "estimated_users": { "type": "integer", "minimum": 0 },
+          "regions": { "type": "array", "items": { "type": "string" } },
+          "services": { "type": "array", "items": { "type": "string" } },
+          "external_boundary": { "type": "boolean" },
+          "preconditions": { "type": "array", "items": { "type": "string" } },
+          "postconditions": { "type": "array", "items": { "type": "string" } },
+          "idempotency": {
+            "type": "object",
+            "properties": {
+              "mode": { "type": "string", "enum": ["safe_retry", "unsafe_retry", "conditional_retry", "unknown_retry"] },
+              "key_spec": { "type": "string" },
+              "deduplication_window": { "type": "string" },
+              "replay_policy": { "type": "string" }
+            }
+          },
+          "effects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": { "type": "string" },
+                "target": { "type": "string" },
+                "sensitivity": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
+                "data_class": { "type": "string" },
+                "temporal": { "type": "string", "enum": ["immediate", "delayed", "periodic", "conditional", "persistent", "expiring"] },
+                "provenance": { "type": "string", "enum": ["DECLARED", "INFERRED", "OBSERVED", "VERIFIED"] },
+                "amount": { "type": "number", "minimum": 0 },
+                "currency": { "type": "string" },
+                "records": { "type": "integer", "minimum": 0 },
+                "egress_mb": { "type": "number", "minimum": 0 },
+                "messages": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
