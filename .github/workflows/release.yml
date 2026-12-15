@@ -25,7 +25,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        shell: bash
+        run: |
+          git clone --no-checkout "${{ github.server_url }}/${{ github.repository }}.git" .
+          git checkout "${{ github.sha }}"
 
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
