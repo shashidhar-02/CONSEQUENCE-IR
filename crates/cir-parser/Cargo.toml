@@ -1,0 +1,12 @@
+[package]
+name = "cir-parser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic YAML subset parser and structural validator for Consequence-IR."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+
+[lints]
+workspace = true

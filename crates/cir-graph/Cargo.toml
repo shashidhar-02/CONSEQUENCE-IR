@@ -1,0 +1,12 @@
+[package]
+name = "cir-graph"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Typed consequence graph construction, canonical serialization, and impact traversal."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+
+[lints]
+workspace = true

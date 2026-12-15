@@ -1,0 +1,15 @@
+[package]
+name = "cir-receipt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Portable, content-addressed Consequence Receipt builder and cryptographic digest verifier."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-parser = { path = "../cir-parser" }
+cir-analyzer = { path = "../cir-analyzer" }
+cir-verifier = { path = "../cir-verifier" }
+
+[lints]
+workspace = true

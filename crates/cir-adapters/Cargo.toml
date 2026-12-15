@@ -1,0 +1,13 @@
+[package]
+name = "cir-adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Boundary adapters translating MCP, OpenAPI, and Terraform plan JSON into provisional Consequence-IR."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-parser = { path = "../cir-parser" }
+
+[lints]
+workspace = true

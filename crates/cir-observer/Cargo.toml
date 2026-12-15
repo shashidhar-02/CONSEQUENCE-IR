@@ -1,0 +1,16 @@
+[package]
+name = "cir-observer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "OpenTelemetry-aligned operational telemetry emitter separating business payloads from trace metadata."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-receipt = { path = "../cir-receipt" }
+
+[dev-dependencies]
+cir-parser = { path = "../cir-parser" }
+
+[lints]
+workspace = true

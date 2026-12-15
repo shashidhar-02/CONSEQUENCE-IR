@@ -1,0 +1,16 @@
+[package]
+name = "cir-analyzer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic composition engine, conflict detector, budget analyzer, and blast-radius evaluator."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-graph = { path = "../cir-graph" }
+
+[dev-dependencies]
+cir-parser = { path = "../cir-parser" }
+
+[lints]
+workspace = true

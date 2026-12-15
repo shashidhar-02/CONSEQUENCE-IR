@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cir-ir",
+    "crates/cir-parser",
+    "crates/cir-graph",
+    "crates/cir-analyzer",
+    "crates/cir-policy",
+    "crates/cir-verifier",
+    "crates/cir-receipt",
+    "crates/cir-observer",
+    "crates/cir-adapters",
+    "crates/cir-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

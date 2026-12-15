@@ -1,0 +1,24 @@
+[package]
+name = "cir-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline CLI for validating, analyzing, graphing, policy-gating, verifying, and receipting Consequence-IR plans."
+
+[[bin]]
+name = "cir"
+path = "src/main.rs"
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-parser = { path = "../cir-parser" }
+cir-graph = { path = "../cir-graph" }
+cir-analyzer = { path = "../cir-analyzer" }
+cir-policy = { path = "../cir-policy" }
+cir-verifier = { path = "../cir-verifier" }
+cir-receipt = { path = "../cir-receipt" }
+cir-observer = { path = "../cir-observer" }
+cir-adapters = { path = "../cir-adapters" }
+
+[lints]
+workspace = true

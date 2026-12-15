@@ -1,0 +1,16 @@
+[package]
+name = "cir-verifier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Post-execution verification, indeterminate outcome handling, and prediction-vs-actual delta engine."
+
+[dependencies]
+cir-ir = { path = "../cir-ir" }
+cir-analyzer = { path = "../cir-analyzer" }
+
+[dev-dependencies]
+cir-parser = { path = "../cir-parser" }
+
+[lints]
+workspace = true
